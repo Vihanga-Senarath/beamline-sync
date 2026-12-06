@@ -1,0 +1,21 @@
+# Go
+node/bin/
+node/coverage.out
+*.test
+
+# Flutter / Dart
+dashboard/.dart_tool/
+dashboard/.flutter-plugins
+dashboard/.flutter-plugins-dependencies
+dashboard/build/
+dashboard/windows/
+dashboard/linux/
+dashboard/macos/
+*.iml
+*.ipr
+*.iws
+
+# Environment & local artifacts
+.env
+*.log
+results/
