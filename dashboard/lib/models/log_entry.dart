@@ -33,6 +33,8 @@ class LogEntry {
   final int wallMs;
   final HlcTimestamp hlc;
   final Map<String, int> vectorClock;
+  final String sourceNode;
+  final List<String> targetNodes;
 
   const LogEntry({
     required this.seq,
@@ -50,10 +52,13 @@ class LogEntry {
     required this.wallMs,
     required this.hlc,
     required this.vectorClock,
+    this.sourceNode = 'node-1',
+    this.targetNodes = const [],
   });
 
   factory LogEntry.fromJson(Map<String, dynamic> json) {
     final vcRaw = (json['vector_clock'] as Map<String, dynamic>?) ?? {};
+    final targetsRaw = (json['target_nodes'] as List<dynamic>?) ?? const [];
     return LogEntry(
       seq: (json['seq'] as num?)?.toInt() ?? 0,
       term: (json['term'] as num?)?.toInt() ?? 0,
@@ -72,6 +77,8 @@ class LogEntry {
         (json['hlc'] as Map<String, dynamic>?) ?? const {},
       ),
       vectorClock: vcRaw.map((k, v) => MapEntry(k, (v as num).toInt())),
+      sourceNode: json['source_node'] as String? ?? 'node-1',
+      targetNodes: targetsRaw.map((e) => e.toString()).toList(),
     );
   }
 }

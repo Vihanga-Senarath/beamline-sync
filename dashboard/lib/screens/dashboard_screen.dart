@@ -1,3 +1,4 @@
+import 'package:beamline_sync_dashboard/widgets/space_time_timeline_panel.dart';
 import 'package:material_ui/material_ui.dart';
 import '../state/cluster_controller.dart';
 import '../theme/neumorphic_theme.dart';
@@ -76,6 +77,8 @@ class DashboardScreen extends StatelessWidget {
                     );
                   },
                 ),
+                const SizedBox(height: 16),
+                SpaceTimeTimelinePanel(controller: controller),
                 const SizedBox(height: 16),
                 MergedTimelinePanel(controller: controller),
               ],

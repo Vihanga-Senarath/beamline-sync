@@ -122,12 +122,19 @@ class MockClusterDataSource implements ClusterDataSource {
     required String message,
     required String conflictOutcome,
     required bool committed,
+    String? sourceNodeOverride,
+    List<String>? targetNodesOverride,
     int? wallOverrideMs,
     int? hlcPtOverrideMs,
   }) {
     _seq += 1;
     final realWall = DateTime.now().millisecondsSinceEpoch;
-    final actorSkew = _skewMs[_leaderId] ?? 0;
+    final origin = sourceNodeOverride ??
+        (_leaderId.isNotEmpty
+            ? _leaderId
+            : nodeIds.firstWhere((id) => _alive[id] == true,
+                orElse: () => 'node-1'));
+    final actorSkew = _skewMs[origin] ?? 0;
     final wall = wallOverrideMs ?? (realWall + actorSkew);
     final prevHlc = _logs.isNotEmpty
         ? _logs.last.hlc
@@ -135,9 +142,16 @@ class MockClusterDataSource implements ClusterDataSource {
     final pt = max(wall, hlcPtOverrideMs ?? prevHlc.ptMs);
     final logical = pt == prevHlc.ptMs ? prevHlc.logical + 1 : 0;
 
+    final blocked = _partitionedPeers[origin] ?? const [];
+    final targets = targetNodesOverride ??
+        nodeIds
+            .where((id) =>
+                id != origin && _alive[id] == true && !blocked.contains(id))
+            .toList();
+
     for (final id in nodeIds) {
       if (_alive[id] == true) {
-        _vc[id] = (_vc[id] ?? 0) + (id == _leaderId ? 2 : 1);
+        _vc[id] = (_vc[id] ?? 0) + (id == origin ? 2 : 1);
       }
     }
 
@@ -157,6 +171,8 @@ class MockClusterDataSource implements ClusterDataSource {
       wallMs: wall,
       hlc: HlcTimestamp(ptMs: pt, logical: logical),
       vectorClock: Map<String, int>.from(_vc),
+      sourceNode: origin,
+      targetNodes: targets,
     );
     _logs.add(entry);
     return entry;
