@@ -21,6 +21,7 @@ CERN-inspired distributed state and fault-log coordinator managing sector operat
 - **Dashboard**: `cd dashboard && flutter run`
 
 ## Project Structure
+```
 .
 ├── .github/
 │   └── workflows/
@@ -60,3 +61,24 @@ CERN-inspired distributed state and fault-log coordinator managing sector operat
 │   └── reset-cluster.sh
 ├── .gitignore
 └── README.md
+```
+
+## System Architecture
+
+```mermaid
+flowchart LR
+  subgraph External["Clients & Observer"]
+    Client["Client\n(POST /write)"]
+    UI["Flutter Dashboard\n(GET /status, /logs\nPOST /fault)"]
+  end
+
+  subgraph Cluster["sim_net Cluster (node-1..node-4)"]
+    Leader["Leader Node\n(observer + clock, consensus,\nfault, replication)"]
+    Peers["Follower Nodes (x3)\n(observer + clock, consensus,\nfault, replication)"]
+  end
+
+  Client -->|"write sector state\n(cryo-a, cryo-b, beamline-1)"| Leader
+  UI -->|"poll state & logs\ninject faults"| Leader
+  UI -.->|"poll state & logs"| Peers
+  Leader <-->|"heartbeats, votes,\nlog & state replication"| Peers
+  ```
