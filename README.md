@@ -20,6 +20,37 @@ CERN-inspired distributed state and fault-log coordinator managing sector operat
 - **Cluster**: `docker compose -f deploy/docker-compose.yml up --build`
 - **Dashboard**: `cd dashboard && flutter run`
 
+## Setup & Run (PowerShell)
+
+### 1. Run Go Unit Tests
+```powershell
+cd C:\Users\LENOVO\Documents\beamline-sync\node
+go test ./...
+```
+
+### 2. Start the 4-Node Cluster (`sim_net`)
+```powershell
+cd C:\Users\LENOVO\Documents\beamline-sync
+docker compose -f deploy/docker-compose.yml up --build -d
+```
+
+### 3. Run Concurrent Client Writes
+```powershell
+docker compose -f deploy/docker-compose.yml --profile tools run --rm client
+```
+
+### 4. Run Fault Scenarios
+```powershell
+.\scripts\run-faults.ps1
+```
+
+### 5. Run the Flutter Dashboard
+```powershell
+cd C:\Users\LENOVO\Documents\beamline-sync\dashboard
+flutter pub get
+flutter run -d windows
+```
+
 ## Project Structure
 ```
 .
