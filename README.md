@@ -20,7 +20,39 @@ CERN-inspired distributed state and fault-log coordinator managing sector operat
 - **Cluster**: `docker compose -f deploy/docker-compose.yml up --build`
 - **Dashboard**: `cd dashboard && flutter run`
 
+## Setup & Run (PowerShell)
+
+### 1. Run Go Unit Tests
+```powershell
+cd C:\Users\LENOVO\Documents\beamline-sync\node
+go test ./...
+```
+
+### 2. Start the 4-Node Cluster (`sim_net`)
+```powershell
+cd C:\Users\LENOVO\Documents\beamline-sync
+docker compose -f deploy/docker-compose.yml up --build -d
+```
+
+### 3. Run Concurrent Client Writes
+```powershell
+docker compose -f deploy/docker-compose.yml --profile tools run --rm client
+```
+
+### 4. Run Fault Scenarios
+```powershell
+.\scripts\run-faults.ps1
+```
+
+### 5. Run the Flutter Dashboard
+```powershell
+cd C:\Users\LENOVO\Documents\beamline-sync\dashboard
+flutter pub get
+flutter run -d windows
+```
+
 ## Project Structure
+```
 .
 ├── .github/
 │   └── workflows/
@@ -60,3 +92,24 @@ CERN-inspired distributed state and fault-log coordinator managing sector operat
 │   └── reset-cluster.sh
 ├── .gitignore
 └── README.md
+```
+
+## System Architecture
+
+```mermaid
+flowchart LR
+  subgraph External["Clients & Observer"]
+    Client["Client\n(POST /write)"]
+    UI["Flutter Dashboard\n(GET /status, /logs\nPOST /fault)"]
+  end
+
+  subgraph Cluster["sim_net Cluster (node-1..node-4)"]
+    Leader["Leader Node\n(observer + clock, consensus,\nfault, replication)"]
+    Peers["Follower Nodes (x3)\n(observer + clock, consensus,\nfault, replication)"]
+  end
+
+  Client -->|"write sector state\n(cryo-a, cryo-b, beamline-1)"| Leader
+  UI -->|"poll state & logs\ninject faults"| Leader
+  UI -.->|"poll state & logs"| Peers
+  Leader <-->|"heartbeats, votes,\nlog & state replication"| Peers
+  ```
