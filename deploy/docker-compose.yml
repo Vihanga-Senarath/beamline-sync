@@ -11,7 +11,7 @@ services:
     environment:
       NODE_ID: node-1
       HTTP_ADDR: ":8081"
-      PEERS: "node-1=http://node-1:8081,node-2=http://node-2:8082,node-3=http://node-3:8083,node-4=http://node-4:8084"
+      PEERS: "node-1=http://node-1:8081,node-2=http://node-2:8082,node-3=http://node-3:8083,node-4=http://node-4:8084,node-5=http://node-5:8085,node-6=http://node-6:8086"
       HEARTBEAT_TICK_MS: "150"
       HEARTBEAT_TIMEOUT_MS: "500"
       INITIAL_SKEW_MS: "0"
@@ -29,7 +29,7 @@ services:
     environment:
       NODE_ID: node-2
       HTTP_ADDR: ":8082"
-      PEERS: "node-1=http://node-1:8081,node-2=http://node-2:8082,node-3=http://node-3:8083,node-4=http://node-4:8084"
+      PEERS: "node-1=http://node-1:8081,node-2=http://node-2:8082,node-3=http://node-3:8083,node-4=http://node-4:8084,node-5=http://node-5:8085,node-6=http://node-6:8086"
       HEARTBEAT_TICK_MS: "150"
       HEARTBEAT_TIMEOUT_MS: "500"
       INITIAL_SKEW_MS: "0"
@@ -47,7 +47,7 @@ services:
     environment:
       NODE_ID: node-3
       HTTP_ADDR: ":8083"
-      PEERS: "node-1=http://node-1:8081,node-2=http://node-2:8082,node-3=http://node-3:8083,node-4=http://node-4:8084"
+      PEERS: "node-1=http://node-1:8081,node-2=http://node-2:8082,node-3=http://node-3:8083,node-4=http://node-4:8084,node-5=http://node-5:8085,node-6=http://node-6:8086"
       HEARTBEAT_TICK_MS: "150"
       HEARTBEAT_TIMEOUT_MS: "500"
       INITIAL_SKEW_MS: "0"
@@ -65,12 +65,48 @@ services:
     environment:
       NODE_ID: node-4
       HTTP_ADDR: ":8084"
-      PEERS: "node-1=http://node-1:8081,node-2=http://node-2:8082,node-3=http://node-3:8083,node-4=http://node-4:8084"
+      PEERS: "node-1=http://node-1:8081,node-2=http://node-2:8082,node-3=http://node-3:8083,node-4=http://node-4:8084,node-5=http://node-5:8085,node-6=http://node-6:8086"
       HEARTBEAT_TICK_MS: "150"
       HEARTBEAT_TIMEOUT_MS: "500"
       INITIAL_SKEW_MS: "0"
     ports:
       - "8084:8084"
+    networks:
+      - sim_net
+    restart: unless-stopped
+
+  node-5:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.node
+    container_name: beamline-node-5
+    environment:
+      NODE_ID: node-5
+      HTTP_ADDR: ":8085"
+      PEERS: "node-1=http://node-1:8081,node-2=http://node-2:8082,node-3=http://node-3:8083,node-4=http://node-4:8084,node-5=http://node-5:8085,node-6=http://node-6:8086"
+      HEARTBEAT_TICK_MS: "150"
+      HEARTBEAT_TIMEOUT_MS: "500"
+      INITIAL_SKEW_MS: "0"
+    ports:
+      - "8085:8085"
+    networks:
+      - sim_net
+    restart: unless-stopped
+
+  node-6:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.node
+    container_name: beamline-node-6
+    environment:
+      NODE_ID: node-6
+      HTTP_ADDR: ":8086"
+      PEERS: "node-1=http://node-1:8081,node-2=http://node-2:8082,node-3=http://node-3:8083,node-4=http://node-4:8084,node-5=http://node-5:8085,node-6=http://node-6:8086"
+      HEARTBEAT_TICK_MS: "150"
+      HEARTBEAT_TIMEOUT_MS: "500"
+      INITIAL_SKEW_MS: "0"
+    ports:
+      - "8086:8086"
     networks:
       - sim_net
     restart: unless-stopped
@@ -83,7 +119,7 @@ services:
     profiles: ["tools"]
     entrypoint: ["/usr/local/bin/client"]
     environment:
-      NODE_URLS: "http://node-1:8081,http://node-2:8082,http://node-3:8083,http://node-4:8084"
+      NODE_URLS: "http://node-1:8081,http://node-2:8082,http://node-3:8083,http://node-4:8084,http://node-5:8085,http://node-6:8086"
       WRITES: "10"
     networks:
       - sim_net
@@ -92,3 +128,5 @@ services:
       - node-2
       - node-3
       - node-4
+      - node-5
+      - node-6
