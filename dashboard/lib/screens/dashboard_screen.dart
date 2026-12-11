@@ -1,4 +1,3 @@
-import 'package:beamline_sync_dashboard/widgets/space_time_timeline_panel.dart';
 import 'package:material_ui/material_ui.dart';
 import '../state/cluster_controller.dart';
 import '../theme/neumorphic_theme.dart';
@@ -33,7 +32,7 @@ class DashboardScreen extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             const Text(
-              'beamline-sync',
+              'beamline-sync · 6-Node Cryo & Beamline Observer',
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
           ],
@@ -49,38 +48,38 @@ class DashboardScreen extends StatelessWidget {
               children: [
                 TopMetricsBar(controller: controller),
                 const SizedBox(height: 16),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final wide = constraints.maxWidth >= 960;
-                    if (wide) {
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            flex: 6,
-                            child: NodeGridPanel(statuses: controller.statuses),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            flex: 4,
-                            child: FaultControlPanel(controller: controller),
-                          ),
-                        ],
-                      );
-                    }
-                    return Column(
-                      children: [
-                        NodeGridPanel(statuses: controller.statuses),
-                        const SizedBox(height: 16),
-                        FaultControlPanel(controller: controller),
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: 16),
-                SpaceTimeTimelinePanel(controller: controller),
+                NodeGridPanel(statuses: controller.statuses),
                 const SizedBox(height: 16),
                 MergedTimelinePanel(controller: controller),
+                const SizedBox(height: 16),
+                Theme(
+                  data: Theme.of(context).copyWith(
+                    dividerColor: Colors.transparent,
+                  ),
+                  child: NeuContainer(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    child: ExpansionTile(
+                      initiallyExpanded: false,
+                      title: const Text(
+                        'Fault-Injection Controls (Secondary)',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: NeumorphicPalette.textSecondary,
+                        ),
+                      ),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                          child: FaultControlPanel(controller: controller),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           );

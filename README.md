@@ -1,6 +1,6 @@
 # BeamLine-Sync: Distributed Beamline & Cryo Sector Coordinator
 
-CERN-inspired distributed state and fault-log coordinator managing sector operating states (`STANDBY`, `RAMP`, `BEAM_READY`, `TRIP`) and ordered telemetry/state-transition logs across a 4-node Go cluster on a Docker bridge network (`sim_net`), paired with a Flutter desktop observer and fault-injection dashboard.
+CERN-inspired distributed state and fault-log coordinator managing sector operating states (`STANDBY`, `RAMP`, `BEAM_READY`, `TRIP`) and ordered telemetry/state-transition logs across a 6-node Go cluster on a Docker bridge network (`sim_net`), paired with a Flutter desktop observer and fault-injection dashboard.
 
 ## System Roles & Packages
 1. **Time and Ordering (`node/internal/clock`)**: Hybrid Logical Clocks (HLC), clock skew simulation, ordering error detection, and overhead metrics.
@@ -10,15 +10,15 @@ CERN-inspired distributed state and fault-log coordinator managing sector operat
 
 ## Fault-Injection Scenarios
 1. **Kill Leader**: Stop/pause the current leader while clients submit writes.
-2. **Network Partition & Heal**: Split `sim_net` into majority and minority groups, then heal.
+2. **Network Partition & Heal**: Split `sim_net` into majority and minority groups (e.g., 4 vs. 2 or 3 vs. 3), then heal.
 3. **Clock Skew**: Shift a node's clock by several seconds to observe ordering discrepancies.
 4. **Node Restart & Catch-Up**: Restart a stopped node and measure state/log catch-up time.
 5. **Concurrent Conflicting Writes**: Issue conflicting sector transitions concurrently from two clients.
 
-## Quick Start (Planned)
+## Quick Start
 - **Go tests**: `cd node && go test ./...`
-- **Cluster**: `docker compose -f deploy/docker-compose.yml up --build`
-- **Dashboard**: `cd dashboard && flutter run`
+- **Cluster**: `docker compose -f deploy/docker-compose.yml up --build -d`
+- **Dashboard**: `cd dashboard && flutter run -d windows`
 
 ## Setup & Run (PowerShell)
 
@@ -28,7 +28,7 @@ cd C:\Users\LENOVO\Documents\beamline-sync\node
 go test ./...
 ```
 
-### 2. Start the 4-Node Cluster (`sim_net`)
+### 2. Start the 6-Node Cluster (`sim_net`)
 ```powershell
 cd C:\Users\LENOVO\Documents\beamline-sync
 docker compose -f deploy/docker-compose.yml up --build -d
@@ -51,8 +51,29 @@ flutter pub get
 flutter run -d windows
 ```
 
-## Project Structure
+### 6. Kill, Stop, or Restart Individual Node Containers (CLI)
+
+Stop gracefully (SIGTERM)
+```powershell
+docker compose -f deploy/docker-compose.yml stop node-2
 ```
+
+Kill immediately (SIGKILL)
+```powershell
+docker compose -f deploy/docker-compose.yml kill node-2
+```
+
+Start the container again and check status/logs
+```powershell
+docker compose -f deploy/docker-compose.yml start node-2
+docker compose -f deploy/docker-compose.yml ps
+docker compose -f deploy/docker-compose.yml logs --tail=30 node-2
+```
+
+> **Note:** With 6 nodes (`node-1`..`node-6`), majority quorum is **4** nodes ($\lfloor 6/2 \rfloor + 1$), allowing up to 2 node failures while maintaining quorum. Services use `restart: unless-stopped`, so explicit `stop` or `kill` commands keep a container stopped until you run `start` or `up`.
+
+## Project Structure
+```text
 .
 ├── .github/
 │   └── workflows/
@@ -85,10 +106,12 @@ flutter run -d windows
 │       ├── widgets/
 │       └── screens/
 ├── deploy/
-│   ├── docker-compose.yml         # 4 Go nodes + client runner on sim_net bridge network
+│   ├── docker-compose.yml         # 6 Go nodes + client runner on sim_net bridge network
 │   └── Dockerfile.node
 ├── scripts/
-│   ├── run-faults.sh              # CLI fallback harness for all 5 fault scenarios + CSV/JSON export
+│   ├── run-faults.ps1             # PowerShell fault harness for all 5 fault scenarios
+│   ├── reset-cluster.ps1          # PowerShell cluster reset helper
+│   ├── run-faults.sh              # CLI fallback harness
 │   └── reset-cluster.sh
 ├── .gitignore
 └── README.md
@@ -103,13 +126,13 @@ flowchart LR
     UI["Flutter Dashboard\n(GET /status, /logs\nPOST /fault)"]
   end
 
-  subgraph Cluster["sim_net Cluster (node-1..node-4)"]
+  subgraph Cluster["sim_net Cluster (node-1..node-6)"]
     Leader["Leader Node\n(observer + clock, consensus,\nfault, replication)"]
-    Peers["Follower Nodes (x3)\n(observer + clock, consensus,\nfault, replication)"]
+    Peers["Follower Nodes (x5)\n(observer + clock, consensus,\nfault, replication)"]
   end
 
   Client -->|"write sector state\n(cryo-a, cryo-b, beamline-1)"| Leader
   UI -->|"poll state & logs\ninject faults"| Leader
   UI -.->|"poll state & logs"| Peers
   Leader <-->|"heartbeats, votes,\nlog & state replication"| Peers
-  ```
+```
