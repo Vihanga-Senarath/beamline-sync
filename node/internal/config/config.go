@@ -24,7 +24,7 @@ type NodeConfig struct {
 func FromEnv() NodeConfig {
 	nodeID := envOr("NODE_ID", "node-1")
 	httpAddr := envOr("HTTP_ADDR", ":8081")
-	peersRaw := envOr("PEERS", "node-1=http://localhost:8081,node-2=http://localhost:8082,node-3=http://localhost:8083,node-4=http://localhost:8084")
+	peersRaw := envOr("PEERS", "node-1=http://localhost:8081,node-2=http://localhost:8082,node-3=http://localhost:8083,node-4=http://localhost:8084,node-5=http://localhost:8085,node-6=http://localhost:8086")
 	tickMs := envIntOr("HEARTBEAT_TICK_MS", 150)
 	timeoutMs := envIntOr("HEARTBEAT_TIMEOUT_MS", 500)
 	skewMs := envInt64Or("INITIAL_SKEW_MS", 0)
