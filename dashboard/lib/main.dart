@@ -17,6 +17,8 @@ void main() {
             'node-2': 'http://localhost:8082',
             'node-3': 'http://localhost:8083',
             'node-4': 'http://localhost:8084',
+            'node-5': 'http://localhost:8085',
+            'node-6': 'http://localhost:8086',
           },
         );
 
