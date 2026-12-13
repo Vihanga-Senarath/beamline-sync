@@ -18,6 +18,7 @@ CERN-inspired distributed state and fault-log coordinator managing sector operat
 ## Quick Start
 - **Go tests**: `cd node && go test ./...`
 - **Cluster**: `docker compose -f deploy/docker-compose.yml up --build -d`
+- **Interactive Client**: `docker compose -f deploy/docker-compose.yml --profile tools run --rm -e WRITES="" client`
 - **Dashboard**: `cd dashboard && flutter run -d windows`
 
 ## Setup & Run (PowerShell)
@@ -34,7 +35,22 @@ cd C:\Users\LENOVO\Documents\beamline-sync
 docker compose -f deploy/docker-compose.yml up --build -d
 ```
 
-### 3. Run Concurrent Client Writes
+### 3. Run the Client (Interactive or Batch)
+
+Run in **interactive prompt mode** (stays running so you can send sector transitions on demand):
+```powershell
+docker compose -f deploy/docker-compose.yml --profile tools run --rm -e WRITES="" client
+```
+Example commands at the client prompt:
+```text
+cryo-a RAMP
+change cryo-b to BEAM_READY
+beamline-1 TRIP
+status
+exit
+```
+
+Or run a one-shot **concurrent batch** of writes (using `WRITES` from `deploy/docker-compose.yml`):
 ```powershell
 docker compose -f deploy/docker-compose.yml --profile tools run --rm client
 ```
@@ -81,7 +97,7 @@ docker compose -f deploy/docker-compose.yml logs --tail=30 node-2
 ├── docs/
 │   ├── architecture.md            # 4 mechanisms, ports, HTTP contracts (/status, /logs, /fault)
 │   └── fault-scenarios.md         # Step-by-step runbook & expected metrics for the 5 faults
-├── node/                          # Go cluster node + concurrent client runner
+├── node/                          # Go cluster node + interactive/batch client runner
 │   ├── go.mod
 │   ├── cmd/
 │   │   ├── node/
